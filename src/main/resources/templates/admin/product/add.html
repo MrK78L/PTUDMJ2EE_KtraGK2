@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{_admin_layout :: adminLayout(~{:: #admin-content})}">
+<head><title>Thêm Sản Phẩm</title></head>
+<body>
+<div id="admin-content">
+
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <a href="/admin/products" class="btn btn-secondary btn-sm">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        <div>
+            <h4 style="font-weight:800;color:#1e293b;margin:0;">Thêm Sản Phẩm Mới</h4>
+            <p style="color:#64748b;margin:0;font-size:0.85rem;">Điền thông tin để thêm sản phẩm mới vào hệ thống</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="form-card">
+                <form th:action="@{/admin/products/save}" th:object="${product}" method="post"
+                      enctype="multipart/form-data">
+
+                    <div class="mb-4">
+                        <label class="form-label"><i class="fas fa-box me-1"></i>Tên Sản Phẩm <span style="color:red;">*</span></label>
+                        <input class="form-control" type="text" th:field="*{name}"
+                               id="product-name" placeholder="Nhập tên sản phẩm...">
+                        <div th:if="${#fields.hasErrors('name')}" class="text-danger mt-1">
+                            <small th:errors="*{name}"></small>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label"><i class="fas fa-link me-1"></i>URL Hình Ảnh</label>
+                        <input class="form-control" type="text" th:field="*{image}"
+                               id="image-url" placeholder="https://example.com/image.jpg">
+                        <small style="color:#94a3b8;">Nhập URL hình ảnh hoặc upload file bên dưới</small>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label"><i class="fas fa-upload me-1"></i>Upload Hình Ảnh</label>
+                        <input class="form-control" type="file" name="uploadFile"
+                               id="upload-file" accept="image/*">
+                        <small style="color:#94a3b8;">File upload sẽ ưu tiên hơn URL (tối đa 5MB)</small>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label"><i class="fas fa-tag me-1"></i>Giá (₫) <span style="color:red;">*</span></label>
+                            <input class="form-control" type="number" th:field="*{price}"
+                                   id="product-price" placeholder="50000" min="1">
+                            <div th:if="${#fields.hasErrors('price')}" class="text-danger mt-1">
+                                <small th:errors="*{price}"></small>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label"><i class="fas fa-layer-group me-1"></i>Tồn Kho <span style="color:red;">*</span></label>
+                            <input class="form-control" type="number" th:field="*{stock}"
+                                   id="product-stock" placeholder="100" min="0">
+                            <div th:if="${#fields.hasErrors('stock')}" class="text-danger mt-1">
+                                <small th:errors="*{stock}"></small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label"><i class="fas fa-tags me-1"></i>Danh Mục <span style="color:red;">*</span></label>
+                        <select th:field="*{category.id}" class="form-select" id="product-category">
+                            <option value="">-- Chọn danh mục --</option>
+                            <option th:each="cat : ${categories}"
+                                    th:value="${cat.id}"
+                                    th:text="${cat.name}"></option>
+                        </select>
+                        <div th:if="${#fields.hasErrors('category')}" class="text-danger mt-1">
+                            <small th:errors="*{category}"></small>
+                        </div>
+                    </div>
+
+                    <div th:if="${error}" class="alert alert-danger mb-3" th:text="${error}"></div>
+
+                    <div class="d-flex gap-3">
+                        <button type="submit" id="save-product-btn" class="btn btn-primary px-4">
+                            <i class="fas fa-save me-2"></i>Lưu Sản Phẩm
+                        </button>
+                        <a href="/admin/products" class="btn btn-secondary px-4">
+                            <i class="fas fa-times me-2"></i>Hủy
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="form-card" style="background:linear-gradient(135deg,#f8fafc,#eff6ff);">
+                <h6 style="font-weight:700;color:#1e293b;margin-bottom:1rem;">💡 Hướng Dẫn</h6>
+                <ul style="color:#64748b;font-size:0.85rem;line-height:1.9;padding-left:1.2rem;">
+                    <li>Tên sản phẩm là bắt buộc</li>
+                    <li>Giá phải lớn hơn 0</li>
+                    <li>Phải chọn danh mục</li>
+                    <li>Hình ảnh: dùng URL hoặc upload file</li>
+                    <li>File upload hỗ trợ: JPG, PNG, GIF</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

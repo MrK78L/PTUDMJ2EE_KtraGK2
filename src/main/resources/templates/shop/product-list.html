@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{_layout :: layout(~{:: #main-content})}">
+<head>
+    <meta charset="UTF-8">
+    <title>Cửa Hàng - ShopNow</title>
+</head>
+<body>
+<div id="main-content">
+
+    <!-- Flash messages -->
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show mb-3">
+        <i class="fas fa-check-circle me-2"></i><span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show mb-3">
+        <i class="fas fa-exclamation-circle me-2"></i><span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 style="margin-bottom:0; padding-bottom:0;">
+                <i class="fas fa-store me-2"></i>Cửa Hàng
+            </h2>
+            <small style="color:#6b7280;">
+                Tìm thấy <strong th:text="${totalItems}">0</strong> sản phẩm
+            </small>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- Câu 1 + 3 + 4: Search + Sort + Filter         -->
+    <!-- ══════════════════════════════════════════════ -->
+    <div style="background:#f8faff; border:1px solid #dbeafe; border-radius:14px; padding:1.5rem; margin-bottom:1.5rem;">
+        <form th:action="@{/products}" method="get">
+            <div class="row g-3 align-items-end">
+                <!-- Câu 1: Tìm kiếm -->
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold"><i class="fas fa-search me-1"></i>Tìm Kiếm</label>
+                    <input type="text" class="form-control" name="keyword" id="search-input"
+                           th:value="${keyword}" placeholder="Nhập tên sản phẩm...">
+                </div>
+
+                <!-- Câu 4: Lọc Category -->
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold"><i class="fas fa-tags me-1"></i>Danh Mục</label>
+                    <select name="categoryId" id="category-select" class="form-select">
+                        <option value="0">Tất cả danh mục</option>
+                        <option th:each="cat : ${categories}"
+                                th:value="${cat.id}"
+                                th:text="${cat.name}"
+                                th:selected="${cat.id == categoryId}"></option>
+                    </select>
+                </div>
+
+                <!-- Câu 3: Sắp xếp giá -->
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold"><i class="fas fa-sort-amount-up me-1"></i>Sắp Xếp</label>
+                    <select name="sort" id="sort-select" class="form-select">
+                        <option value="" th:selected="${sort == ''}">Mặc định</option>
+                        <option value="price_asc" th:selected="${sort == 'price_asc'}">💰 Giá tăng dần</option>
+                        <option value="price_desc" th:selected="${sort == 'price_desc'}">💎 Giá giảm dần</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <button type="submit" id="filter-btn" class="btn btn-primary w-100">
+                        <i class="fas fa-filter me-1"></i>Lọc
+                    </button>
+                </div>
+            </div>
+            <div class="mt-2" th:if="${keyword != '' or categoryId > 0 or sort != ''}">
+                <a href="/products" id="clear-filter-btn" class="btn btn-sm btn-outline-secondary">
+                    <i class="fas fa-times me-1"></i>Xóa bộ lọc
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- Product Grid                                   -->
+    <!-- ══════════════════════════════════════════════ -->
+    <div class="row g-4" th:if="${!#lists.isEmpty(products)}">
+        <div class="col-sm-6 col-lg-4 col-xl-3" th:each="product : ${products}">
+            <div style="background:white; border:1px solid #e5e7eb; border-radius:16px; overflow:hidden;
+                        transition:all 0.3s; height:100%; display:flex; flex-direction:column;
+                        box-shadow: 0 2px 8px rgba(0,0,0,0.04);"
+                 onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 10px 30px rgba(0,0,0,0.1)'"
+                 onmouseout="this.style.transform='';this.style.boxShadow='0 2px 8px rgba(0,0,0,0.04)'">
+
+                <!-- Product Image -->
+                <div style="height:180px; overflow:hidden; background:#f8fafc; position:relative;">
+                    <img th:src="${product.displayImage}"
+                         onerror="this.src='https://via.placeholder.com/300x180/e2e8f0/94a3b8?text=No+Image'"
+                         alt="product"
+                         style="width:100%; height:100%; object-fit:cover;">
+                    <!-- Stock Badge -->
+                    <span th:if="${product.stock != null and product.stock > 0}" 
+                          style="position:absolute; top:10px; right:10px; background:rgba(22,101,52,0.85); color:white; padding:4px 10px; border-radius:12px; font-size:0.75rem; font-weight:600; backdrop-filter:blur(4px);">
+                        Còn <span th:text="${product.stock}"></span> SP
+                    </span>
+                    <span th:if="${product.stock == null or product.stock <= 0}" 
+                          style="position:absolute; top:10px; right:10px; background:rgba(153,27,27,0.85); color:white; padding:4px 10px; border-radius:12px; font-size:0.75rem; font-weight:600; backdrop-filter:blur(4px);">
+                        Hết hàng
+                    </span>
+                </div>
+
+                <!-- Product Info -->
+                <div style="padding:1.2rem; flex:1; display:flex; flex-direction:column;">
+                    <div style="font-size:0.75rem; color:#8b5cf6; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:0.4rem;"
+                         th:text="${product.category != null ? product.category.name : ''}"></div>
+                    <h6 style="font-weight:700; color:#1e293b; font-size:0.95rem; flex:1; margin-bottom:0.75rem;"
+                        th:text="${product.name}">Tên sản phẩm</h6>
+                    <div style="font-size:1.2rem; font-weight:800; color:#4338ca; margin-bottom:1rem;"
+                         th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</div>
+
+                    <!-- Đã đăng nhập -->
+                    <form sec:authorize="isAuthenticated()" th:action="@{/cart/add}" method="post">
+                        <input type="hidden" name="productId" th:value="${product.id}">
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" class="btn btn-primary w-100"
+                                th:disabled="${product.stock == null or product.stock <= 0}"
+                                style="border-radius:10px; padding:0.6rem; font-weight:600; font-size:0.9rem;">
+                            <i class="fas fa-cart-plus me-2" th:if="${product.stock != null and product.stock > 0}"></i>
+                            <i class="fas fa-times-circle me-2" th:if="${product.stock == null or product.stock <= 0}"></i>
+                            <span th:text="${product.stock != null and product.stock > 0 ? 'Thêm Vào Giỏ' : 'Hết Hàng'}"></span>
+                        </button>
+                    </form>
+
+                    <!-- Chưa đăng nhập -->
+                    <a sec:authorize="isAnonymous()" href="/login"
+                       class="btn btn-outline-primary w-100"
+                       style="border-radius:10px; padding:0.6rem; font-weight:600; font-size:0.9rem;">
+                        <i class="fas fa-sign-in-alt me-2"></i>Đăng Nhập Để Mua
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Không có sản phẩm -->
+    <div th:if="${#lists.isEmpty(products)}"
+         style="text-align:center; padding:4rem 0; color:#94a3b8;">
+        <i class="fas fa-search" style="font-size:3rem; display:block; margin-bottom:1rem;"></i>
+        <h5>Không tìm thấy sản phẩm nào</h5>
+        <p>Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm</p>
+        <a href="/products" class="btn btn-primary mt-2">Xem Tất Cả Sản Phẩm</a>
+    </div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- Câu 2: Phân trang - Next / Previous           -->
+    <!-- ══════════════════════════════════════════════ -->
+    <div th:if="${totalPages != null and totalPages > 1}"
+         class="d-flex justify-content-center align-items-center gap-4 mt-4 pt-3"
+         style="border-top: 1px solid #e5e7eb;">
+
+        <small style="color:#6b7280;">
+            Trang <strong th:text="${currentPage + 1}">1</strong> / <strong th:text="${totalPages}">1</strong>
+            (<span th:text="${totalItems}">0</span> sản phẩm)
+        </small>
+
+        <nav>
+            <ul class="pagination mb-0" style="gap:4px;">
+                <!-- Previous -->
+                <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                    <a class="page-link" id="prev-page-btn"
+                       th:href="@{/products(page=${currentPage - 1}, keyword=${keyword}, categoryId=${categoryId}, sort=${sort})}"
+                       style="border-radius:8px; padding:0.5rem 0.9rem; font-weight:600; border-color:#dbeafe; color:#4338ca;">
+                        <i class="fas fa-chevron-left me-1"></i>Previous
+                    </a>
+                </li>
+
+                <!-- Page numbers (hiển thị tối đa 5) -->
+                <li th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                    class="page-item"
+                    th:classappend="${i == currentPage} ? 'active'"
+                    th:if="${i <= 4 or i >= totalPages - 2 or (i >= currentPage - 1 and i <= currentPage + 1)}">
+                    <a class="page-link" th:text="${i + 1}"
+                       th:href="@{/products(page=${i}, keyword=${keyword}, categoryId=${categoryId}, sort=${sort})}"
+                       style="border-radius:8px; font-weight:600;"></a>
+                </li>
+
+                <!-- Next -->
+                <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                    <a class="page-link" id="next-page-btn"
+                       th:href="@{/products(page=${currentPage + 1}, keyword=${keyword}, categoryId=${categoryId}, sort=${sort})}"
+                       style="border-radius:8px; padding:0.5rem 0.9rem; font-weight:600; border-color:#dbeafe; color:#4338ca;">
+                        Next<i class="fas fa-chevron-right ms-1"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+</div>
+
+<style>
+    .pagination .page-item.active .page-link {
+        background: linear-gradient(135deg, #4338ca, #6366f1);
+        border-color: transparent;
+        color: white;
+    }
+    .pagination .page-link { color: #4338ca; }
+    .pagination .page-item.disabled .page-link { color: #9ca3af; }
+</style>
+</body>
+</html>

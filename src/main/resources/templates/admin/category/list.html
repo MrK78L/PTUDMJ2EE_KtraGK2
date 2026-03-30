@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{_admin_layout :: adminLayout(~{:: #admin-content})}">
+<head><title>Quản Lý Danh Mục</title></head>
+<body>
+<div id="admin-content">
+
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show mb-3">
+        <i class="fas fa-check-circle me-2"></i><span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show mb-3">
+        <i class="fas fa-exclamation-circle me-2"></i><span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 style="font-weight:800; color:#1e293b; margin:0;">Quản Lý Danh Mục</h4>
+            <p style="color:#64748b; margin:0; font-size:0.85rem;" th:text="'Tổng: ' + ${#lists.size(categories)} + ' danh mục'"></p>
+        </div>
+        <a href="/admin/categories/add" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Thêm Danh Mục
+        </a>
+    </div>
+
+    <div class="admin-table-container">
+        <div class="admin-table-header">
+            <h5><i class="fas fa-tags me-2" style="color:#6366f1;"></i>Danh Sách Danh Mục</h5>
+        </div>
+        <table class="table table-hover mb-0">
+            <thead>
+            <tr>
+                <th style="width:60px;">ID</th>
+                <th>Tên Danh Mục</th>
+                <th style="width:150px;" class="text-center">Số Sản Phẩm</th>
+                <th style="width:160px;">Thao Tác</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${categories}">
+                <td style="color:#94a3b8; font-weight:600;" th:text="${item.category.id}"></td>
+                <td>
+                    <div class="d-flex align-items-center gap-2">
+                        <div style="width:32px;height:32px;background:linear-gradient(135deg,#ede9fe,#ddd6fe);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.9rem;">🏷️</div>
+                        <strong style="color:#1e293b;" th:text="${item.category.name}"></strong>
+                    </div>
+                </td>
+                <td class="text-center">
+                    <span class="badge" style="background:#dbeafe;color:#1e40af;font-size:0.85rem;"
+                          th:text="${item.productCount} + ' sản phẩm'"></span>
+                </td>
+                <td>
+                    <div class="d-flex gap-1">
+                        <a th:href="@{/admin/categories/edit/{id}(id=${item.category.id})}"
+                           class="btn btn-warning btn-sm" title="Sửa">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a th:href="@{/admin/categories/delete/{id}(id=${item.category.id})}"
+                           class="btn btn-danger btn-sm" title="Xóa"
+                           th:classappend="${!item.canDelete} ? 'disabled'"
+                           th:title="${!item.canDelete ? 'Không thể xóa: đang có sản phẩm' : 'Xóa danh mục'}"
+                           th:onclick="${item.canDelete} ? 'return confirm(\'Xác nhận xóa danh mục?\')' : 'return false'">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(categories)}">
+                <td colspan="4" class="text-center py-5" style="color:#94a3b8;">
+                    <i class="fas fa-tags" style="font-size:2.5rem;display:block;margin-bottom:0.75rem;"></i>
+                    Chưa có danh mục nào
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

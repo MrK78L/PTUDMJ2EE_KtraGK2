@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{_layout :: layout(~{:: #main-content})}">
+<head>
+    <meta charset="UTF-8">
+    <title>Lịch Sử Đơn Hàng</title>
+</head>
+<body>
+<div id="main-content">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 style="margin-bottom:0; padding-bottom:0;">
+            <i class="fas fa-history me-2"></i>Lịch Sử Đơn Hàng
+        </h2>
+        <a href="/products" class="btn btn-primary btn-sm">
+            <i class="fas fa-shopping-bag me-1"></i>Tiếp Tục Mua Sắm
+        </a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(orders)}" class="text-center py-5">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">📦</div>
+        <h5 style="color: #6b7280;">Bạn chưa có đơn hàng nào.</h5>
+        <a href="/products" class="btn btn-primary mt-2">
+            <i class="fas fa-shopping-bag me-1"></i>Mua Sắm Ngay
+        </a>
+    </div>
+
+    <div th:if="${!#lists.isEmpty(orders)}">
+        <div th:each="order : ${orders}" class="mb-4"
+             style="border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+            <!-- Order header -->
+            <div style="background: linear-gradient(135deg, #eff6ff, #dbeafe); padding: 1rem 1.5rem;
+                        border-bottom: 1px solid #dbeafe; display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <strong style="color:#1e40af;">Đơn hàng #<span th:text="${order.id}"></span></strong>
+                    <span class="text-muted ms-3" style="font-size:0.9rem;">
+                        <i class="fas fa-calendar me-1"></i>
+                        <span th:text="${#temporals.format(order.orderDate, 'dd/MM/yyyy HH:mm')}"></span>
+                    </span>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="badge" style="background:#10b981;color:white;border-radius:20px;padding:0.4rem 1rem;"
+                          th:text="${order.status}">CONFIRMED</span>
+                    <strong style="color:#1e40af; font-size:1.05rem;"
+                            th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</strong>
+                </div>
+            </div>
+            <!-- Order details -->
+            <div style="padding: 1rem 1.5rem;">
+                <table class="table table-sm mb-0">
+                    <thead>
+                    <tr>
+                        <th>Sản phẩm</th>
+                        <th class="text-center">Đơn giá</th>
+                        <th class="text-center">SL</th>
+                        <th class="text-end">Thành tiền</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="detail : ${order.orderDetails}">
+                        <td th:text="${detail.product.name}"></td>
+                        <td class="text-center"
+                            th:text="${#numbers.formatDecimal(detail.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></td>
+                        <td class="text-center" th:text="${detail.quantity}"></td>
+                        <td class="text-end">
+                            <strong style="color:#10b981;"
+                                    th:text="${#numbers.formatDecimal(detail.subtotal, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></strong>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

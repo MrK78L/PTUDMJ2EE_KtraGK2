@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{_admin_layout :: adminLayout(~{:: #admin-content})}">
+<head><title>Sửa Danh Mục</title></head>
+<body>
+<div id="admin-content">
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <a href="/admin/categories" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left"></i></a>
+        <h4 style="font-weight:800;color:#1e293b;margin:0;">Sửa Danh Mục</h4>
+    </div>
+    <div class="row"><div class="col-lg-6">
+        <div class="form-card">
+            <form th:action="@{/admin/categories/save}" th:object="${category}" method="post">
+                <input type="hidden" th:field="*{id}">
+                <div class="mb-4">
+                    <label class="form-label"><i class="fas fa-tag me-1"></i>Tên Danh Mục <span style="color:red;">*</span></label>
+                    <input class="form-control" type="text" th:field="*{name}" id="edit-category-name">
+                    <div th:if="${#fields.hasErrors('name')}" class="text-danger mt-1">
+                        <small th:errors="*{name}"></small>
+                    </div>
+                </div>
+                <div class="d-flex gap-3">
+                    <button type="submit" id="update-category-btn" class="btn btn-warning px-4">
+                        <i class="fas fa-save me-2"></i>Cập Nhật
+                    </button>
+                    <a href="/admin/categories" class="btn btn-secondary px-4"><i class="fas fa-times me-2"></i>Hủy</a>
+                </div>
+            </form>
+        </div>
+    </div></div>
+</div>
+</body>
+</html>

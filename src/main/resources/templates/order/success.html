@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{_layout :: layout(~{:: #main-content})}">
+<head>
+    <meta charset="UTF-8">
+    <title>Đặt Hàng Thành Công</title>
+</head>
+<body>
+<div id="main-content">
+
+    <!-- ══════════════════════════════════════ -->
+    <!-- CÂU 7: Trang xác nhận đặt hàng        -->
+    <!-- ══════════════════════════════════════ -->
+    <div class="text-center mb-5">
+        <div style="width: 90px; height: 90px; background: linear-gradient(135deg, #10b981, #059669);
+                    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+                    margin: 0 auto 1.5rem; font-size: 2.5rem; box-shadow: 0 10px 30px rgba(16,185,129,0.3);">
+            ✓
+        </div>
+        <h2 style="color: #10b981; padding-bottom: 0;">Đặt Hàng Thành Công!</h2>
+        <p style="color: #6b7280; font-size: 1.05rem; margin-top: 0.5rem;">
+            Cảm ơn bạn đã mua hàng. Đơn hàng của bạn đã được xác nhận.
+        </p>
+    </div>
+
+    <div th:if="${order}" class="row justify-content-center">
+        <div class="col-md-8">
+            <!-- Thông tin đơn hàng -->
+            <div style="background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+                        border: 2px solid #86efac;
+                        border-radius: 16px;
+                        padding: 2rem;
+                        margin-bottom: 2rem;">
+                <h5 style="color: #15803d; font-weight: 700; margin-bottom: 1.5rem;">
+                    <i class="fas fa-file-invoice me-2"></i>Thông Tin Đơn Hàng #<span th:text="${order.id}"></span>
+                </h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p style="margin-bottom:0.5rem;">
+                            <i class="fas fa-user me-2 text-muted"></i>
+                            <strong>Khách hàng:</strong>
+                            <span th:text="${order.account.username}"></span>
+                        </p>
+                        <p style="margin-bottom:0.5rem;">
+                            <i class="fas fa-calendar me-2 text-muted"></i>
+                            <strong>Ngày đặt:</strong>
+                            <span th:text="${#temporals.format(order.orderDate, 'dd/MM/yyyy HH:mm')}"></span>
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="margin-bottom:0.5rem;">
+                            <i class="fas fa-info-circle me-2 text-muted"></i>
+                            <strong>Trạng thái:</strong>
+                            <span class="badge"
+                                  style="background: #10b981; color:white; border-radius:20px; padding:0.4rem 1rem;"
+                                  th:text="${order.status}">CONFIRMED</span>
+                        </p>
+                        <p style="margin-bottom:0.5rem;">
+                            <i class="fas fa-money-bill me-2 text-muted"></i>
+                            <strong>Tổng tiền:</strong>
+                            <strong style="color:#1e40af; font-size:1.15rem;"
+                                    th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</strong>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chi tiết đơn hàng -->
+            <div style="background:white; border: 1px solid #e5e7eb; border-radius:16px; padding:2rem; margin-bottom:2rem;">
+                <h5 style="color: #1e40af; font-weight:700; margin-bottom:1.5rem;">
+                    <i class="fas fa-list me-2"></i>Chi Tiết Đơn Hàng
+                </h5>
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Sản Phẩm</th>
+                        <th class="text-center">Đơn Giá</th>
+                        <th class="text-center">Số Lượng</th>
+                        <th class="text-end">Thành Tiền</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="detail : ${order.orderDetails}">
+                        <td th:text="${detail.product.name}">Tên sản phẩm</td>
+                        <td class="text-center"
+                            th:text="${#numbers.formatDecimal(detail.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</td>
+                        <td class="text-center">
+                            <span class="badge" style="background:#3b82f6;color:white;border-radius:50px;padding:0.4rem 0.8rem;"
+                                  th:text="${detail.quantity}">0</span>
+                        </td>
+                        <td class="text-end">
+                            <strong style="color:#10b981;"
+                                    th:text="${#numbers.formatDecimal(detail.subtotal, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</strong>
+                        </td>
+                    </tr>
+                    </tbody>
+                    <tfoot>
+                    <tr>
+                        <td colspan="3" class="text-end" style="font-weight:700; font-size:1.05rem;">Tổng Cộng:</td>
+                        <td class="text-end">
+                            <strong style="color:#1e40af; font-size:1.2rem;"
+                                    th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</strong>
+                        </td>
+                    </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <!-- Nút điều hướng -->
+            <div class="d-flex gap-3 justify-content-center">
+                <a href="/products" class="btn btn-primary">
+                    <i class="fas fa-shopping-bag me-2"></i>Tiếp Tục Mua Sắm
+                </a>
+                <a href="/order/history" class="btn btn-secondary">
+                    <i class="fas fa-history me-2"></i>Lịch Sử Đơn Hàng
+                </a>
+                <a href="/" class="btn btn-outline-secondary">
+                    <i class="fas fa-home me-2"></i>Trang Chủ
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>
